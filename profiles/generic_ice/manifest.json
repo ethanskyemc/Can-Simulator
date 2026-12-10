@@ -1,0 +1,64 @@
+{
+  "id": "generic_ice",
+  "name": "Generic ICE",
+  "version": "1.0.0",
+  "confidence": "Synthetic",
+  "channels": {
+    "1": {
+      "name": "Powertrain and OBD-II",
+      "bitrate": 500000
+    },
+    "2": {
+      "name": "Body and electrical",
+      "bitrate": 125000
+    }
+  },
+  "messages": {
+    "EngineFast": {
+      "channel": 1,
+      "phase_ms": 0,
+      "checksum": "sum8"
+    },
+    "ChassisSpeed": {
+      "channel": 1,
+      "phase_ms": 2
+    },
+    "SteeringAngle": {
+      "channel": 1,
+      "phase_ms": 4
+    },
+    "Transmission": {
+      "channel": 1,
+      "phase_ms": 6
+    },
+    "EngineSensors": {
+      "channel": 1,
+      "phase_ms": 8
+    },
+    "FuelLevel": {
+      "channel": 1,
+      "phase_ms": 17
+    },
+    "BodyLights": {
+      "channel": 2,
+      "phase_ms": 0
+    },
+    "BodyAccess": {
+      "channel": 2,
+      "phase_ms": 10
+    },
+    "Electrical": {
+      "channel": 2,
+      "phase_ms": 20
+    }
+  },
+  "diagnostics": {
+    "channel": 1,
+    "functional_id": "7DF",
+    "ecm_request_id": "7E0",
+    "ecm_response_id": "7E8",
+    "tcm_request_id": "7E1",
+    "tcm_response_id": "7E9",
+    "vin": "VLABENCH9S0000001"
+  }
+}

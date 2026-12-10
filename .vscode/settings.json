@@ -1,0 +1,6 @@
+{
+    "clangd.arguments": [
+        "--compile-commands-dir=/Users/ethanmcleod/Documents/ChatGPT/Can Simulator/.cache/clangd",
+        "--query-driver=/Users/ethanmcleod/.platformio/packages/toolchain-*/bin/*,/Users/ethanmcleod/.platformio/packages/tool-*/bin/*"
+    ]
+}

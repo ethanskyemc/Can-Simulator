@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17171e">
+  <title>VehicleLab | Bench simulator</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+  <script src="/diagnostics.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="#cluster"><span>Circuit Canyon</span><strong>VehicleLab</strong></a>
+      <nav aria-label="Workbench"><a href="#cluster">Cluster</a><a href="#diagnostics">Diagnostics</a><a href="#monitor">CAN monitor</a><a href="#settings">Settings</a></nav>
+      <span class="connection" id="connection" role="status">Connecting</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="toolbar" aria-label="Transmission controls">
+      <div><h1>Vehicle bench</h1><p>Generic ICE <span class="pipe">/</span> Synthetic profile 1.0.0</p></div>
+      <div class="arming">
+        <strong id="armed" data-active="false">Transmission status unknown</strong>
+        <div class="actions">
+          <button id="start" class="primary" type="button" disabled>Start simulation</button>
+          <button id="stop" class="stop" type="button">Stop all transmission</button>
+        </div>
+      </div>
+    </section>
+    <p class="bench-note">Connect active traffic only to an isolated bench network.</p>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="workbench">
+      <section class="panel cluster" id="cluster">
+        <div class="section-head"><h2>Instrument cluster</h2><span>Manual mode</span></div>
+        <div class="gauges">
+          <div class="dial dial-oil-temp">
+            <canvas id="oil-temp-dial" width="240" height="240" aria-hidden="true"></canvas>
+            <div class="reading">
+              <span class="instrument-icon oil-symbol" aria-hidden="true"></span>
+              <small>Oil temp</small>
+              <div><strong id="read-oil-temp">—</strong> <span data-unit="temperature">°C</span></div>
+            </div>
+          </div>
+          <div class="dial dial-speed">
+            <canvas id="speed-dial" width="240" height="240" aria-hidden="true"></canvas>
+            <div class="reading"><small>Road speed</small><div><strong id="read-speed">—</strong> <span id="speed-unit">km/h</span></div></div>
+          </div>
+          <div class="dial dial-tach">
+            <canvas id="rpm-dial" width="240" height="240" aria-hidden="true"></canvas>
+            <div class="reading tach-reading">
+              <div><small>Engine speed</small><div><strong id="read-rpm">—</strong> <span>rpm</span></div></div>
+              <div class="gear-display"><small>Gear</small><strong id="read-gear">—</strong></div>
+            </div>
+          </div>
+          <div class="dial dial-combination">
+            <canvas id="combination-dial" width="240" height="240" aria-hidden="true"></canvas>
+            <div class="reading combination-reading coolant-reading">
+              <small>Coolant</small><div><strong id="read-coolant">—</strong> <span data-unit="temperature">°C</span></div>
+            </div>
+            <div class="reading combination-reading fuel-reading">
+              <span class="instrument-icon fuel-symbol" aria-hidden="true"></span>
+              <small>Fuel</small><div><strong id="read-fuel">—</strong> <span>%</span></div>
+            </div>
+          </div>
+          <div class="dial dial-oil-pressure">
+            <canvas id="oil-pressure-dial" width="240" height="240" aria-hidden="true"></canvas>
+            <div class="reading">
+              <span class="instrument-icon oil-symbol" aria-hidden="true"></span>
+              <small>Oil pressure</small>
+              <div><strong id="read-oil-pressure">—</strong> <span id="pressure-unit">kPa</span></div>
+            </div>
+          </div>
+        </div>
+        <dl class="telemetry">
+          <div><dt><span class="instrument-icon battery-symbol" aria-hidden="true"></span> Battery</dt><dd><span id="read-battery">—</span> <small>V</small></dd></div>
+          <div><dt>Engine load</dt><dd><span id="read-load">—</span> <small>%</small></dd></div>
+          <div><dt>Accelerator</dt><dd><span id="read-accelerator">—</span> <small>%</small></dd></div>
+          <div><dt>Ignition</dt><dd id="read-ignition">—</dd></div>
+        </dl>
+        <div class="telltales" id="telltales" role="group" aria-label="Instrument indicators"></div>
+      </section>
+
+      <section class="panel controls" aria-labelledby="manual-title">
+        <div class="section-head"><h2 id="manual-title">Vehicle controls</h2></div>
+        <fieldset id="manual" disabled>
+          <legend>Ignition</legend>
+          <div class="ignition" id="ignition">
+            <button type="button" data-ignition="0" aria-pressed="false">Off</button>
+            <button type="button" data-ignition="1" aria-pressed="false">ACC</button>
+            <button type="button" data-ignition="2" aria-pressed="false">Run</button>
+            <button type="button" data-ignition="3" aria-pressed="false">Start</button>
+          </div>
+          <div class="control-grid" id="powertrain"></div>
+          <details open><summary>Lighting and indicators</summary>
+            <label class="control" for="light_switch">Light switch
+              <select id="light_switch" data-state="light_switch">
+                <option value="0">Off</option><option value="1">Auto</option><option value="2">Park</option><option value="3">On</option>
+              </select>
+            </label>
+            <div class="switch-grid" id="toggles"></div>
+          </details>
+        </fieldset>
+      </section>
+    </div>
+
+    <section class="panel diagnostics" id="diagnostics">
+      <div class="section-head"><h2>Diagnostics</h2><span id="diag-address">CAN 1</span></div>
+      <p class="diag-summary" id="diag-status" role="status">Waiting for the device.</p>
+      <fieldset id="diag-controls" disabled>
+        <legend class="a11y">Diagnostic controls</legend>
+        <div class="diag-grid">
+          <section>
+            <h3>Trouble codes</h3>
+            <div class="actions">
+              <label for="diag-ecu">ECU</label>
+              <select id="diag-ecu"><option>ECM</option><option>TCM</option></select>
+              <label for="diag-link">Communication</label>
+              <select id="diag-link">
+                <option value="online">Online</option><option value="offline">Offline</option>
+                <option value="intermittent">Intermittent</option>
+              </select>
+            </div>
+            <form class="actions" id="diag-dtc-form">
+              <label class="a11y" for="diag-code">DTC code</label>
+              <input id="diag-code" type="text" placeholder="P0300" maxlength="5" pattern="[PpCcBbUu][0-3][0-9A-Fa-f]{3}" required>
+              <label class="a11y" for="diag-dtc-type">Code status</label>
+              <select id="diag-dtc-type"><option value="1">Stored</option><option value="2">Pending</option><option value="4">Permanent</option></select>
+              <button type="submit">Add DTC</button>
+              <button id="diag-clear" type="button">Clear stored and pending</button>
+            </form>
+            <ul class="dtc-list" id="diag-dtcs"></ul>
+            <details>
+              <summary>Freeze frame</summary>
+              <dl class="freeze-frame" id="diag-freeze"></dl>
+            </details>
+          </section>
+          <section>
+            <h3>ECM readiness</h3>
+            <p class="diag-hint">Check each completed monitor.</p>
+            <div class="switch-grid diag-readiness" id="diag-readiness"></div>
+            <form id="diag-options">
+              <h3>VIN and ISO-TP</h3>
+              <div class="actions">
+                <label for="diag-vin">VIN</label>
+                <input id="diag-vin" type="text" maxlength="17" pattern="[0-9A-HJ-NPR-Z]{17}" required>
+                <label class="channel-switch"><input id="diag-padded" type="checkbox"> Pad frames</label>
+                <label for="diag-pad">Pad byte (hex)</label>
+                <input id="diag-pad" type="text" maxlength="2" pattern="[0-9A-Fa-f]{2}" required>
+                <button type="submit" id="diag-save">Apply</button>
+              </div>
+              <p class="diag-hint" id="diag-options-hint">Stop transmission to edit transport options.</p>
+            </form>
+          </section>
+        </div>
+        <details class="diag-details">
+          <summary>Fault injection</summary>
+          <div class="switch-grid fault-list" id="diag-faults"></div>
+        </details>
+      </fieldset>
+      <details class="diag-details">
+        <summary>Live Mode 01 PID bytes</summary>
+        <dl class="pid-values" id="diag-pids"></dl>
+      </details>
+      <details class="diag-details" id="diag-log-panel">
+        <summary>Diagnostic CAN log</summary>
+        <div class="table-scroll diag-log" tabindex="0" aria-label="Diagnostic events">
+          <table>
+            <thead><tr><th scope="col">Time (s)</th><th scope="col">ECU</th><th scope="col">Event</th><th scope="col">CAN ID</th><th scope="col">Bytes</th></tr></thead>
+            <tbody id="diag-log"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel monitor" id="monitor">
+      <div class="section-head">
+        <h2>CAN monitor</h2>
+        <div class="actions">
+          <label class="a11y" for="monitor-channel">Monitor channel</label>
+          <select id="monitor-channel"><option value="0">Both channels</option><option value="1">CAN 1</option><option value="2">CAN 2</option></select>
+          <button type="button" id="pause" aria-pressed="false">Pause display</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
+      </div>
+      <div id="channels" class="channel-status"></div>
+      <p id="monitor-drops">Monitor drops —</p>
+      <div class="table-scroll" tabindex="0" aria-label="Recent CAN frames">
+        <table>
+          <thead><tr><th scope="col">Time (s)</th><th scope="col">Bus</th><th scope="col">Direction</th><th scope="col">CAN ID</th><th scope="col">Format</th><th scope="col">DLC</th><th scope="col">Data</th></tr></thead>
+          <tbody id="frames"><tr><td colspan="7">Waiting for the device.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel settings" id="settings">
+      <div class="section-head"><h2>Bench settings</h2><a href="/generic_ice.dbc" download>Download DBC</a></div>
+      <form id="settings-form">
+        <fieldset id="net-settings" disabled>
+          <legend>CAN channels</legend>
+          <div class="settings-grid" id="channel-controls"></div>
+          <button type="submit">Save CAN settings</button>
+          <span id="settings-note">Stop simulation before changing CAN settings.</span>
+        </fieldset>
+      </form>
+      <label class="units">Display units <select id="units"><option value="metric">Metric</option><option value="us">US customary</option></select></label>
+    </section>
+  </main>
+  <footer class="wrap">Circuit Canyon VehicleLab <span>Firmware 0.2.0</span></footer>
+</body>
+</html>

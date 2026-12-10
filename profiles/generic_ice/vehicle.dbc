@@ -1,0 +1,77 @@
+VERSION "generic_ice/1.0.0"
+
+NS_ :
+    BA_DEF_
+    BA_
+    BA_DEF_DEF_
+    VAL_
+
+BS_:
+
+BU_: ECM TCM ABS SAS BCM IPC BMS Tester
+
+BO_ 256 EngineFast: 8 ECM
+ SG_ rpm : 0|16@1+ (0.25,0) [0|12000] "rpm" IPC,TCM
+ SG_ throttle_pct : 16|8@1+ (0.5,0) [0|100] "%" IPC
+ SG_ engine_load_pct : 24|8@1+ (0.5,0) [0|100] "%" IPC
+ SG_ accelerator_pct : 32|8@1+ (0.5,0) [0|100] "%" IPC
+ SG_ Counter : 48|4@1+ (1,0) [0|15] "" IPC
+ SG_ Checksum : 56|8@1+ (1,0) [0|255] "" IPC
+
+BO_ 272 ChassisSpeed: 8 ABS
+ SG_ speed_kmh : 7|16@0+ (0.01,0) [0|255] "km/h" IPC,TCM
+ SG_ parking_brake : 16|1@1+ (1,0) [0|1] "" IPC
+ SG_ abs_warning : 17|1@1+ (1,0) [0|1] "" IPC
+ SG_ traction_warning : 18|1@1+ (1,0) [0|1] "" IPC
+
+BO_ 273 SteeringAngle: 8 SAS
+ SG_ steering_deg : 7|16@0- (0.1,0) [-720|720] "deg" ABS,IPC
+
+BO_ 288 Transmission: 8 TCM
+ SG_ gear : 0|4@1+ (1,0) [0|9] "" ECM,IPC
+
+BO_ 304 EngineSensors: 8 ECM
+ SG_ coolant_c : 0|8@1+ (1,-40) [-40|215] "degC" IPC
+ SG_ oil_temp_c : 8|8@1+ (1,-40) [-40|215] "degC" IPC
+ SG_ oil_pressure_kpa : 16|16@1+ (0.1,0) [0|1200] "kPa" IPC
+ SG_ mil : 32|1@1+ (1,0) [0|1] "" IPC
+
+BO_ 305 FuelLevel: 8 ECM
+ SG_ fuel_pct : 0|16@1+ (0.01,0) [0|100] "%" IPC
+
+BO_ 512 BodyLights: 8 BCM
+ SG_ light_switch : 0|2@1+ (1,0) [0|3] "" IPC
+ SG_ parking_lights : 2|1@1+ (1,0) [0|1] "" IPC
+ SG_ low_beam : 3|1@1+ (1,0) [0|1] "" IPC
+ SG_ high_beam : 4|1@1+ (1,0) [0|1] "" IPC
+ SG_ fog_lights : 5|1@1+ (1,0) [0|1] "" IPC
+ SG_ left_turn : 6|1@1+ (1,0) [0|1] "" IPC
+ SG_ right_turn : 7|1@1+ (1,0) [0|1] "" IPC
+ SG_ hazards : 8|1@1+ (1,0) [0|1] "" IPC
+ SG_ brake_lights : 9|1@1+ (1,0) [0|1] "" IPC
+ SG_ reverse_lights : 10|1@1+ (1,0) [0|1] "" IPC
+
+BO_ 513 BodyAccess: 8 BCM
+ SG_ ignition : 0|2@1+ (1,0) [0|3] "" IPC
+ SG_ driver_door : 2|1@1+ (1,0) [0|1] "" IPC
+
+BO_ 2566865648 Electrical: 8 BMS
+ SG_ Page M : 0|2@1+ (1,0) [0|1] "" IPC
+ SG_ battery_v m0 : 8|16@1+ (0.001,0) [0|24] "V" IPC
+ SG_ ignition m1 : 8|2@1+ (1,0) [0|3] "" IPC
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 1 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 100;
+BA_ "GenMsgCycleTime" BO_ 256 10;
+BA_ "GenMsgCycleTime" BO_ 272 20;
+BA_ "GenMsgCycleTime" BO_ 273 10;
+BA_ "GenMsgCycleTime" BO_ 288 50;
+BA_ "GenMsgCycleTime" BO_ 304 200;
+BA_ "GenMsgCycleTime" BO_ 305 1000;
+BA_ "GenMsgCycleTime" BO_ 512 100;
+BA_ "GenMsgCycleTime" BO_ 513 100;
+BA_ "GenMsgCycleTime" BO_ 2566865648 250;
+VAL_ 288 gear 0 "Park" 1 "Reverse" 2 "Neutral" 3 "Drive" 4 "First" 5 "Second" 6 "Third" 7 "Fourth" 8 "Fifth" 9 "Sixth" ;
+VAL_ 512 light_switch 0 "Off" 1 "Auto" 2 "Park" 3 "On" ;
+VAL_ 513 ignition 0 "Off" 1 "Accessory" 2 "Run" 3 "Start" ;
+VAL_ 2566865648 Page 0 "Voltage" 1 "Ignition" ;
